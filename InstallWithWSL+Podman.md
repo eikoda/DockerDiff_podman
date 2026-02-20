@@ -94,6 +94,7 @@ echo "export PATH=$(pwd)/DockerDiff:\$PATH" >> ~/.bashrc && source ~/.bashrc
 ### 4. Podman 전용 파일 준비
 
 Podman 환경에서 필요한 전용 파일을 준비하고 실행 권한을 부여합니다.
+(ddiff_podman, ddiff_podman.py 파일은 https://github.com/eikoda/DockerDiff_podman.git 에서 확인 가능)
 
 ```bash
 # 파일 복사 후 권한 부여
