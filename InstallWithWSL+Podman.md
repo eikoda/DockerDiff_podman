@@ -55,3 +55,91 @@ wsl --set-version Ubuntu 2
 > [!IMPORTANT]
 > **핵심 파일 안내**
 > `ubuntu.exe`와 동일한 폴더에 생성되는 **`ext4.vhdx`** 파일이 해당 WSL의 모든 데이터가 담긴 **본체(가상 하드 디스크)**입니다. 이 폴더를 이동하거나 삭제하지 않도록 주의하세요.
+
+---
+
+# Podman 설치 및 DockerDiff 설정 가이드
+
+이 가이드는 **Rootless Podman** 환경을 기준으로 작성되었습니다.
+
+### 1. Podman 설치
+
+먼저 패키지 목록을 업데이트하고 Podman을 설치합니다.
+
+```bash
+sudo apt update
+sudo apt install -y podman
+
+```
+
+### 2. Docker 명령어 링크 생성
+
+`docker` 명령어를 입력했을 때 `podman`이 실행되도록 심볼릭 링크를 생성합니다.
+
+```bash
+sudo ln -s /usr/bin/podman /usr/bin/docker
+
+```
+
+### 3. DockerDiff 클론 및 환경 변수 설정
+
+저장소를 클론하고, 어디서든 `ddiff`를 실행할 수 있도록 `PATH`를 추가합니다.
+
+```bash
+git clone https://github.com/junwha/DockerDiff
+echo "export PATH=$(pwd)/DockerDiff:\$PATH" >> ~/.bashrc && source ~/.bashrc
+
+```
+
+### 4. Podman 전용 파일 준비
+
+Podman 환경에서 필요한 전용 파일을 준비하고 실행 권한을 부여합니다.
+
+```bash
+# 파일 복사 후 권한 부여
+chmod 777 ddiff_podman
+
+# (대안) Podman 전용 브랜치를 직접 클론하는 경우
+# git clone -b podman --single-branch --depth 1 https://github.com/eikoda/DockerDiff_podman.git
+
+```
+
+### 5. DockerDiff 서버 실행
+
+`DockerDiff` 디렉토리로 이동하여 서버를 실행합니다.
+
+```bash
+cd DockerDiff/
+./ddiff_podman server
+
+```
+
+### 6. 테스트용 컨테이너 실행 및 이미지 확인
+
+정상적으로 작동하는지 확인하기 위해 예시 이미지를 실행하고 목록을 조회합니다.
+
+```bash
+# 컨테이너 실행 테스트
+docker run --tls-verify=false -it ubuntu:22.04 /bin/bash
+
+# 이미지 목록 확인
+docker images
+
+```
+
+### 7. 이미지 비교 (Diff 수행)
+
+두 이미지 간의 차이점을 분석합니다.
+
+```bash
+./ddiff_podman diff docker.io/library/ubuntu:22.04 localhost/ubuntu:vim
+
+```
+
+---
+
+> [!NOTE]
+> **Rootless Podman 안내**
+> 본 설정은 **Rootless** 모드로 동작하므로 별도의 `sudo` 권한 없이 컨테이너를 관리할 수 있습니다.
+> podman은 docker와 다르게 docker.io/library/ 또는 localhost/ 와 같은 prefix를 강제로 사용합니다.
+
